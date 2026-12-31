@@ -174,7 +174,8 @@ function gorunus(m) {
   if (m === 3 && !sahne) { try { sahne = new Sahne($('t3'), () => kirlet()); kartIzle($('t3')); for (const [k] of AYAR) sahne.ayarla(k, ayar[k] / 100); sahne.yukle(S.u, S.Y, S.r); } catch (e) { console.warn(e); sahne = null; uyar('Bu tarayıcı 3D çizimi açamadı. Tarayıcı ayarlarında donanım hızlandırmayı açıp sayfayı yenileyin. 2D harita çalışmaya devam eder.'); return; } }
   S.gorunus = m; S.ani = true; $('t2').hidden = m === 3; $('t3').hidden = m === 2; $('etiketler').hidden = m === 2; $('buy').hidden = true; $('s-goruntu').hidden = m === 2; if (m === 2 && S.sekme === 'goruntu') sekme('olcum'); if (m === 2) $('yukle3').hidden = true; document.querySelectorAll('#mod button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.m === m)); kamTus(); kirlet();
 }
-function kenarlar() { const dar = innerWidth <= 760, gor = $('gorus').getBoundingClientRect(); harita.kenar = { dar, ust: dar ? 60 : 14, sag: 0, alt: 0, sol: 0, taban: 20, pay: 116, kuzey: [gor.width - 28, 34], olcek: [18, gor.height - (dar ? 62 : 66)] }; if (sahne) sahne.kenar = { sag: 0, alt: 0, ust: dar ? 66 : 12 }; profil = zcK = null; kirlet(); }
+const YAN = matchMedia('(max-height:500px) and (orientation:landscape)'); /* yan tutulan telefon, stil.css ile aynı */
+function kenarlar() { const dar = innerWidth <= 760 || YAN.matches, gor = $('gorus').getBoundingClientRect(); harita.kenar = { dar, ust: dar ? 60 : 14, sag: 0, alt: 0, sol: 0, taban: 20, pay: 116, kuzey: [gor.width - 28, 34], olcek: [18, gor.height - (dar ? 70 : 66)] }; if (sahne) sahne.kenar = { sag: 0, alt: 0, ust: dar ? 66 : 12 }; profil = zcK = null; kirlet(); }
 
 function kare(z) {
   requestAnimationFrame(kare); const dt = Math.min(.1, (z - sonKare) / 1000); sonKare = z; if (!S.u) return;

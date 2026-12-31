@@ -36,7 +36,7 @@ select:hover:not(:disabled),input[type=text]:hover{border-color:var(--mur)}
 #gorus canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #gorus canvas:active{cursor:grabbing}
 #hata3{position:absolute;inset:16px auto auto 50%;transform:translateX(-50%);width:max-content;max-width:min(46ch,calc(100% - 120px));background:var(--dolu);color:var(--doluY);padding:12px 16px;border-radius:8px;z-index:2}
-#yukle3{position:absolute;inset:46% 0 auto;text-align:center;font-weight:500;color:var(--ikinci)}
+#yukle3{position:absolute;inset:46% auto auto 50%;transform:translateX(-50%);width:max-content;font-weight:500;background:var(--perde);padding:6px 14px;border-radius:9px}
 #ucusBtn{display:flex;align-items:center;gap:14px;text-align:left;min-width:0;margin-right:auto;padding:4px 6px 4px 0}
 #ucusBtn svg{width:18px;height:52px;flex:none}
 #ucusBtn span{min-width:0}
@@ -201,8 +201,8 @@ select:hover:not(:disabled),input[type=text]:hover{border-color:var(--mur)}
  #uyg.acik #panel{max-height:60dvh;padding:16px 18px 14px;visibility:visible;border-top:1px solid var(--cizgi)}
  #panelAc{display:block;position:absolute;right:18px;bottom:284px;z-index:1;font-size:13px;font-weight:600;padding:8px 13px;border-radius:8px;background:var(--dolu);color:var(--doluY)}
  #uyg.acik #panelAc{bottom:calc(226px + 60dvh - 41px)}
- #kam{left:10px;bottom:10px}#kam button{padding:5px 9px;font-size:12.5px}#uyg.acik #kam,#uyg.acik #buy{display:none}
- #buy{left:10px;bottom:54px}
+ #kam{left:10px;bottom:10px}#kam button{min-height:36px;padding:5px 9px;font-size:12.5px}#uyg.acik #kam,#uyg.acik #buy{display:none}
+ #buy{left:10px;bottom:62px}
  #yerAd{right:auto;left:10px;top:10px;bottom:auto;justify-content:flex-start;max-width:80%}
  #isabet{min-height:0}#durum{min-height:0;margin-bottom:8px}
  #tus{padding:10px 14px 2px}#sure{flex:1;text-align:right;font-size:14px}#tus{gap:8px}#kes button{padding:7px 7px;font-size:12px}#simdi{min-width:0;padding:10px 9px;margin-left:auto;font-size:12px}
@@ -210,4 +210,24 @@ select:hover:not(:disabled),input[type=text]:hover{border-color:var(--mur)}
  #rafUst{padding:16px 16px 6px;flex-wrap:wrap;gap:2px 12px}#rafUst h2{flex:1;font-size:23px}#rafUst p{order:3;flex-basis:100%}
  #rafIc{padding:0 16px 24px}#kaydir{overflow-x:auto;margin:0 -16px;padding:0 16px}#liste{columns:1}
 }
+/* telefon yan tutulunca: görüntü solda tam boy, bilgiler ve tuşlar sağda. ana.js içindeki YAN ile aynı koşul */
+@media (max-height:500px) and (orientation:landscape){
+ #uyg{grid-template:"gorus ust" 56px "gorus panel" minmax(0,1fr) "gorus alt" 186px/minmax(0,1fr) minmax(344px,44%)}
+ #ust{padding:0 10px 0 14px;gap:6px}
+ #ucusBtn{gap:10px}#ucusBtn svg{height:38px;width:13px}#ucusBtn b{font-size:17px;white-space:nowrap}#ucusBtn small{white-space:nowrap;font-size:12px}
+ #mod button{padding:6px 12px}
+ #gorus{margin:8px 0 8px 8px;border-radius:12px}
+ #panel,#uyg.acik #panel{position:static;visibility:visible;max-height:none;padding:4px 16px 22px 14px;border:0;-webkit-mask:linear-gradient(#000 calc(100% - 20px),transparent);mask:linear-gradient(#000 calc(100% - 20px),transparent)}
+ #panelAc{display:none}
+ #kam,#uyg.acik #kam{display:flex;left:10px;bottom:10px}#kam button{min-height:36px;padding:5px 9px;font-size:12.5px}
+ #buy{left:10px;bottom:62px}
+ #yerAd{right:auto;left:10px;top:10px;bottom:auto;justify-content:flex-start;max-width:80%}
+ #isabet{min-height:0}#durum{min-height:0;margin-bottom:8px}
+ #tus{padding:6px 14px 2px;gap:6px;flex-wrap:wrap}#tus .bos{flex-basis:100%;height:0}#sure{flex:1;text-align:right;font-size:14px}
+ #kes button{padding:8px 5px;font-size:12px}#simdi{min-width:0;padding:10px 7px;margin-left:auto;font-size:12px}
+ #zaman{margin:0 14px 8px}
+}
+/* dar telefonlar: GPS tuşları tek satırda kalsın, uçuş grafiği ezilmesin */
+@media (max-width:389px){#tus{gap:6px}#kes button{padding:7px 5px}#simdi{padding:10px 7px}}
+@media (max-height:500px) and (max-width:760px) and (orientation:landscape){#tus{padding:6px 8px 2px}#zaman{margin:0 8px 8px}#kes button{padding:8px 4px}#kam button{padding:5px 7px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
