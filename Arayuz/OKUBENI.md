@@ -15,7 +15,7 @@
 
 ## Değişiklikten sonra
 1. `Nav/` değiştiyse `npm run derle` (emcc PATH'te olmalı).
-2. `npm run build` tek dosyalık `index.html` dosyasını, `npm run site` bir üst klasördeki site sayfasını (`../index.html`) yeniden üretir. Site sayfası araziyi gömmez, açılan uçuşun yerini `src/veri` altından indirir (`src/arazidosya.js`).
+2. `npm run build` tek dosyalık `index.html` dosyasını, `npm run site` bir üst klasördeki site sayfasını (`../index.html`) yeniden üretir. Site sayfası araziyi gömmez, açılan uçuşun yerini `src/veri` altından indirir (`src/arazidosya.js`). İnmezse, 12 saniye takılırsa ya da bozuk gelirse 3D yalnız düz ve tek renk bir zeminle çizilir (`duzArazi`, `src/arazi.js`); uçuş yeniden seçilince baştan denenir.
 3. `npm test` 57 uçuşu GPS 300 m altında kesik koşar ve raporla karşılaştırır, ardından kör sınamayı yapar.
 
 ## Rüzgârla birleştirilmiş tahmin

@@ -65,6 +65,6 @@ class Kamp {
 export class Cevre {
   constructor(sahne) { this.toz = new Toz(sahne); this.kus = new Kuslar(sahne); this.kamp = new Kamp(sahne); }
   /** bak: kameranın ilk baktığı yön (radyan), col: çöl mü, kar: yerde kar var mı */
-  kur(ar, u, bak, col, kar) { const rs = sayac(100 + u.i), rx = u.rampa[0], rz = -u.rampa[1]; ar.ruz = u.w; this.kamp.kur(ar, rx, rz, bak, rs); this.kus.kur(rx, rz, bak, rs, col); this.rx = rx; this.rz = rz; const U = this.toz.m.material.uniforms; U.ruz.value.set(u.w ? u.w[0] : 1.2, u.w ? -u.w[1] : .6); U.kar.value = kar ? 1 : 0; }
-  ciz(k, uzak, kY, t, dt, pik) { this.toz.ciz(k, uzak, kY, t, dt, pik); const d = Math.hypot(k.position.x - this.rx, k.position.y, k.position.z - this.rz); this.kus.m.visible = d < 1300; this.kus.m.material.uniforms.t.value = t; this.kamp.kok.visible = d < 2600; }
+  kur(ar, u, bak, col, kar) { const rs = sayac(100 + u.i), rx = u.rampa[0], rz = -u.rampa[1]; ar.ruz = u.w; this.duz = !!ar.p.duz; /* düz zeminde kamp ve kuş yok */ if (!this.duz) { this.kamp.kur(ar, rx, rz, bak, rs); this.kus.kur(rx, rz, bak, rs, col); } this.rx = rx; this.rz = rz; const U = this.toz.m.material.uniforms; U.ruz.value.set(u.w ? u.w[0] : 1.2, u.w ? -u.w[1] : .6); U.kar.value = kar ? 1 : 0; }
+  ciz(k, uzak, kY, t, dt, pik) { this.toz.ciz(k, uzak, kY, t, dt, pik); const d = Math.hypot(k.position.x - this.rx, k.position.y, k.position.z - this.rz); this.kus.m.visible = !this.duz && d < 1300; this.kus.m.material.uniforms.t.value = t; this.kamp.kok.visible = !this.duz && d < 2600; }
 }

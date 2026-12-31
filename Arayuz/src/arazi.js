@@ -7,18 +7,18 @@ import { bayt, coz, orn } from './coz.js';
 import { araziMetni } from './arazidosya.js';
 
 const NAIP = 'USGS NAIP havadan görüntüsü', DGT = 'DGT Ortofotomapas 2018', S2 = 'Sentinel-2 cloudless 2016, EOX (CC BY 4.0)';
-/* gorus: açık havada havanın saçtığı ışığın baskın çıktığı uzaklık, m. yuzey 0: kuru göl tabanı, 1: çöl, 2: tarla ve çayır, 3: kuru otlak */
+/* renk: zeminin ortalama rengi (arazi dosyasındakiyle aynı), dosya inmezse düz zemin bu renktedir. gorus: açık havada havanın saçtığı ışığın baskın çıktığı uzaklık, m. yuzey 0: kuru göl tabanı, 1: çöl, 2: tarla ve çayır, 3: kuru otlak */
 export const YERLER = {
-  lucerne: { kot: 869, ad: 'Lucerne Kuru Gölü, Kaliforniya', enlem: 34.5, goruntu: NAIP, yuzey: 0, gorus: 38000 },
-  stalbans: { kot: 34, ad: 'St. Albans, Vermont', enlem: 44.8, goruntu: NAIP, yuzey: 2, mevsim: true },
-  far: { kot: 626, ad: 'FAR sahası, Mojave Çölü', enlem: 35.3, goruntu: NAIP, yuzey: 1, gorus: 38000 },
-  toney: { kot: 244, ad: 'Toney, Alabama', enlem: 34.9, goruntu: NAIP, yuzey: 2 },
-  santamargarida: { kot: 160, ad: 'Santa Margarida, Portekiz', enlem: 39.4, goruntu: DGT + ' ve ' + S2, yuzey: 3 },
-  spaceport: { kot: 1388, ad: 'Spaceport America, New Mexico', enlem: 32.9, goruntu: NAIP, yuzey: 1, gorus: 42000 },
-  timmins: { kot: 364, ad: 'Timmins yakını, Ontario', enlem: 48, goruntu: S2, yuzey: 2 },
-  argonia: { kot: 384, ad: 'Argonia, Kansas', enlem: 37.2, goruntu: NAIP, yuzey: 2 },
-  bong: { kot: 244, ad: 'Bong Recreation Area, Wisconsin', enlem: 42.6, goruntu: NAIP, yuzey: 2 },
-  princeton: { kot: 222, ad: 'Princeton yakını, Illinois', enlem: 41.5, goruntu: NAIP, yuzey: 2 },
+  lucerne: { renk: [160, 152, 134], kot: 869, ad: 'Lucerne Kuru Gölü, Kaliforniya', enlem: 34.5, goruntu: NAIP, yuzey: 0, gorus: 38000 },
+  stalbans: { renk: [77, 93, 71], kot: 34, ad: 'St. Albans, Vermont', enlem: 44.8, goruntu: NAIP, yuzey: 2, mevsim: true },
+  far: { renk: [158, 148, 125], kot: 626, ad: 'FAR sahası, Mojave Çölü', enlem: 35.3, goruntu: NAIP, yuzey: 1, gorus: 38000 },
+  toney: { renk: [141, 147, 123], kot: 244, ad: 'Toney, Alabama', enlem: 34.9, goruntu: NAIP, yuzey: 2 },
+  santamargarida: { renk: [103, 103, 97], kot: 160, ad: 'Santa Margarida, Portekiz', enlem: 39.4, goruntu: DGT + ' ve ' + S2, yuzey: 3 },
+  spaceport: { renk: [151, 132, 115], kot: 1388, ad: 'Spaceport America, New Mexico', enlem: 32.9, goruntu: NAIP, yuzey: 1, gorus: 42000 },
+  timmins: { renk: [81, 91, 63], kot: 364, ad: 'Timmins yakını, Ontario', enlem: 48, goruntu: S2, yuzey: 2 },
+  argonia: { renk: [97, 119, 82], kot: 384, ad: 'Argonia, Kansas', enlem: 37.2, goruntu: NAIP, yuzey: 2 },
+  bong: { renk: [119, 125, 105], kot: 244, ad: 'Bong Recreation Area, Wisconsin', enlem: 42.6, goruntu: NAIP, yuzey: 2 },
+  princeton: { renk: [117, 131, 107], kot: 222, ad: 'Princeton yakını, Illinois', enlem: 41.5, goruntu: NAIP, yuzey: 2 },
 };
 export const YUKSEKLIK = 'Tilezen Terrain Tiles';
 /* o günün hava kaydında yerde kar olan uçuşlar (Open-Meteo arşivi, cm) */
@@ -29,8 +29,12 @@ const HALF = 224, bellek = new Map();
 /* uzak arazi: kutupsal ızgara, sütun yön (kuzeyden saat yönünde), satır uzaklığın logaritması */
 const RYK = 2 * 7.43e6;
 async function uzakPaket(ad, an) {
-  const metin = await araziMetni('uzak', ad); if (!metin) return null; const j = JSON.parse(metin), s = await new Response(new Blob([bayt(j.d)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(), b = new Uint8Array(s), A = j.na, N = j.nr, n = A * N, z = new Float32Array(n), ln = Math.log(j.r1 / j.r0), rr = Float64Array.from({ length: N }, (_, i) => j.r0 * Math.exp(ln * i / (N - 1)));
+  const metin = await araziMetni('uzak', ad); if (!metin) return null; const j = JSON.parse(metin), s = await new Response(new Blob([bayt(j.d)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(), b = new Uint8Array(s), A = j.na, N = j.nr, n = A * N, z = new Float32Array(n);
   const f = new Int16Array(n); for (let i = 0; i < n; i++) f[i] = b[i] | (b[i + n] << 8); for (let y = 0, q = 0; y < N; y++) for (let x = 0; x < A; x++, q++) z[q] = f[q] + (x ? z[q - 1] : 0) + (y ? z[q - A] : 0) - (x && y ? z[q - A - 1] : 0);
+  return uzakKur(j, z, await doku(j.g, Math.min(8, an * 2), 'none'));
+}
+function uzakKur(j, z, gU) {
+  const A = j.na, N = j.nr, ln = Math.log(j.r1 / j.r0), rr = Float64Array.from({ length: N }, (_, i) => j.r0 * Math.exp(ln * i / (N - 1)));
   for (let y = N - 8; y < N; y++) for (let x = 0; x < A; x++) z[y * A + x] *= (N - 1 - y) / 8; /* dış kenar ufka doğru düzleşir */
   /* e doğu, k kuzey: çift doğrusal yükseklik */
   const yuk = (e, k) => { const a = (Math.atan2(e, k) / 6.283185307 + 1) % 1 * A, v = Math.min(N - 1.001, Math.max(0, Math.log(Math.hypot(e, k) / j.r0) / ln * (N - 1))), i = a | 0, y = v | 0, s = a - i, t = v - y, I = (i + 1) % A, p = (i % A); return (z[y * A + p] * (1 - s) + z[y * A + I] * s) * (1 - t) + (z[y * A + A + p] * (1 - s) + z[y * A + A + I] * s) * t; };
@@ -39,7 +43,7 @@ async function uzakPaket(ad, an) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('uv', new T.BufferAttribute(U, 2)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(P.length).map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(new T.BufferAttribute(I, 1)); g.computeBoundingSphere(); g.boundingSphere.radius += 1400; G.push(g); }
   /* ufuk çizgisi: her yöndeki en yüksek görünen nokta */
   const uf = new Float32Array(A * 4); for (let x = 0; x < A; x++) { let m = 0, u = 1; for (let y = 0; y < N; y++) { const e = (z[y * A + x] - rr[y] * rr[y] / RYK) / rr[y]; if (e > m) { m = e; u = rr[y] / 1e5; } } uf[x * 4] = m; uf[x * 4 + 1] = u; } const uT = new T.DataTexture(uf, A, 1, T.RGBAFormat, T.FloatType); uT.wrapS = T.RepeatWrapping; uT.needsUpdate = true;
-  const gU = await doku(j.g, Math.min(8, an * 2), 'none'); gU.wrapS = T.RepeatWrapping; return { j, z, rr, ln, G, uT, gU, yuk, yU: null, sil() { this.yU?.dispose(); uT.dispose(); gU.dispose(); G.forEach((g) => g.dispose()); } };
+  gU.wrapS = T.RepeatWrapping; return { j, z, rr, ln, G, uT, gU, yuk, yU: null, sil() { this.yU?.dispose(); uT.dispose(); gU.dispose(); G.forEach((g) => g.dispose()); } };
 }
 /* uzak arazinin ışığı: RG eğim (doğu, güney), B dağların güneşi kesmesi, A göğün görünen kısmı */
 function uzakIsik(U, gun) {
@@ -51,6 +55,9 @@ function uzakIsik(U, gun) {
 }
 async function paket(ad, an) {
   const uzP = uzakPaket(ad, an); uzP.catch(() => {}); /* iki dosya aynı anda iner */ const metin = await araziMetni('arazi', ad); if (!metin) throw new Error('arazi yok: ' + ad); const j = JSON.parse(metin); const [d1, d2, b, gW, gO, gY, uz] = await Promise.all([coz(j.d1), coz(j.d2), coz(j.b), doku(j.gW, an), doku(j.gO, an), j.gY ? doku(j.gY, an) : null, uzP]);
+  return paketKur({ ad, j, b, gW, gO, gY, d1, d2, uz });
+}
+function paketKur({ ad, j, b, gW, gO, gY, d1, d2, uz }) {
   const yari = j.genis / 2; let bb = 1, c = 9; for (let i = 0; i < 60; i++) bb = Math.asinh(yari * bb / (c * HALF)); const aa = c * HALF / bb, M = 2 * HALF + 1, eks = Float64Array.from({ length: M }, (_, i) => aa * Math.sinh((i - HALF) / HALF * bb));
   const ham = (e, n) => { const k = 1 - yumusak(2500, 2950, Math.max(Math.abs(e), Math.abs(n))); let h = 0; if (k < 1) h += (1 - k) * orn(d2, j.n2, j.genis, e, n); if (k > 0) h += k * orn(d1, j.n1, j.orta, e, n); if (uz) { /* kenarda uzak araziyle aynı yüksekliğe iner, arada yarık kalmaz */ const m = yumusak(.455, .492, Math.max(Math.abs(e), Math.abs(n)) / j.genis); if (m > 0) h += (uz.yuk(e, n) - h) * m; } return h; };
   const P = new Float32Array(M * M * 3), H = new Float32Array(M * M), B = 56; for (let y = 0, q = 0; y < M; y++) for (let x = 0; x < M; x++, q++) { H[q] = ham(eks[x], -eks[y]); P[q * 3] = eks[x]; P[q * 3 + 1] = H[q]; P[q * 3 + 2] = eks[y]; }
@@ -68,6 +75,13 @@ function isikDokusu(d, n, boy, gun) {
     let g = 1; for (const a of AD) { const e = D(Math.round(x + gx * a), Math.round(y + gz * a)) - h0 - tg * a * h, k = .5 - e / (a * h * .07 + 1.5); if (k < g) g = k < 0 ? 0 : k; } o[q + 2] = H(g);
     let s = 0; for (const [a, b] of YN) { let m = 0; for (const u of UZ) { const e = (D(Math.round(x + a * u), Math.round(y + b * u)) - h0) / (u * h); if (e > m) m = e; } s += m / Math.sqrt(1 + m * m); } o[q + 3] = H(1 - s / 8); }
   const t = new T.DataTexture(o, n, n, T.RGBAFormat, T.HalfFloatType); t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+}
+/** Arazi verisi inmezse ya da bozuksa: aynı ölçüde, ufka kadar dümdüz ve tek renk zemin. Bitki, taş ve dağ yoktur. Bir kez kurulur, yere göre yalnız rengi değişir. */
+let _duz = null;
+export function duzArazi(ad, kar) {
+  const r = kar ? [206, 211, 219] : YERLER[ad].renk; /* kar her yeri eşit örter */ if (!_duz) { const N = 385, t = new T.DataTexture(new Uint8Array(4).fill(255), 1, 1); t.colorSpace = T.SRGBColorSpace; const d1 = new Int16Array(N * N), d2 = new Int16Array(N * N);
+    _duz = paketKur({ j: { genis: 32000, orta: 6000, yakin: 1000, n1: N, n2: N, su: null, bn: 0 }, b: null, gW: t, gO: t, gY: null, d1, d2, uz: uzakKur({ r0: 14880, r1: 130000, na: 1024, nr: 160 }, new Float32Array(1024 * 160), t) }); _duz.duz = true; }
+  _duz.ad = ad; _duz.j.renk = r; _duz.gW.image.data.set(r); _duz.gW.needsUpdate = true; return _duz;
 }
 /** Son üç arazi bellekte tutulur. */
 export function araziYukle(ad, an) {
@@ -203,7 +217,7 @@ outgoingLight=pusla(outgoingLight,cameraPosition,vDun);
     this.zem = new T.Group(); this.zem.position.set(this.mx, -this.kot, this.mz); for (const g of p.g) { const m = new T.Mesh(g, this.mat); m.receiveShadow = true; m.layers.set(ARKA); this.zem.add(m); } this.kok.add(this.zem);
     if (p.uz) { const z = p.uz; if (!z.gun || z.gun.distanceTo(ORTAK.uGun.value) > .01) { z.gun = ORTAK.uGun.value.clone(); z.yU?.dispose(); z.yU = uzakIsik(z, z.gun); } ORTAK.gU.value = z.gU; ORTAK.uUf.value = z.uT; ORTAK.uPol.value.set(z.j.r0, z.ln); this.uUz.yU.value = z.yU; for (const g of z.G) { const m = new T.Mesh(g, this.uMat); m.position.copy(this.zem.position); m.layers.set(UZAK); m.renderOrder = 1; this.kok.add(m); this.uzk.push(m); } }
     this.rpx = u.rampa[0]; this.rpz = -u.rampa[1]; U.uBg.value = 0; if (j.bn) this.bitkiKur(p); [U.dA.value, U.dB.value] = AYRINTI[Y.yuzey].map(ayrinti); this.otX = this.otZ = 1e9; this.rx = u.rampa[0]; this.rz = -u.rampa[1]; this.rL = L * .3;
-    this.ort = (Y.yuzey === 1 ? [true] : Y.yuzey === 2 ? [false] : Y.yuzey === 3 ? [false, true] : []).map((tas) => { const m = new T.InstancedMesh(tas ? isaretle(new T.DodecahedronGeometry(1, 0).deleteAttribute('uv'), 1) : mergeVertices(otGeo()), otMat(U, tas), OT_N); m.frustumCulled = false; m.receiveShadow = true; m.visible = false; m.count = tas ? (Y.yuzey === 1 ? 1800 : 700) : U.uKar.value ? 1300 : U.uCiplak.value ? 4000 : OT_N; m.userData.tas = tas; this.kok.add(m); return m; });
+    this.ort = (p.duz ? [] : Y.yuzey === 1 ? [true] : Y.yuzey === 2 ? [false] : Y.yuzey === 3 ? [false, true] : []).map((tas) => { const m = new T.InstancedMesh(tas ? isaretle(new T.DodecahedronGeometry(1, 0).deleteAttribute('uv'), 1) : mergeVertices(otGeo()), otMat(U, tas), OT_N); m.frustumCulled = false; m.receiveShadow = true; m.visible = false; m.count = tas ? (Y.yuzey === 1 ? 1800 : 700) : U.uKar.value ? 1300 : U.uCiplak.value ? 4000 : OT_N; m.userData.tas = tas; this.kok.add(m); return m; });
   }
   bitkiKur(p) {
     const b = p.b, N = p.j.bn, tur = p.j.tur, rs = sayac(9), O = this.O; const kur = MODEL[tur], K = this.bK = new Float32Array(N * 16), S = this.bS = new Float32Array(N * 4); let q = 0;
