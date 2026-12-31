@@ -1,6 +1,0 @@
-node_modules/
-__pycache__/
-__MACOSX/
-.DS_Store
-# npm run build ile üretilen 25 MB'lık internetsiz sürüm
-/Arayuz/index.html
