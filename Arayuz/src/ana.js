@@ -209,7 +209,7 @@ function tema(koyu) { temaYap(koyu); const a = koyu ? 'Açık renge geç' : 'Koy
 function oynat() { if (S.t >= S.Y.son) { git(S.u.tl - 2); } S.oynuyor = !S.oynuyor; tuslar(); kirlet(); }
 async function basla() {
   tema(koyuMu()); M = await motorKur(); harita = new Harita($('t2'), (n) => { if (n === 'mod') kamTus(); kirlet(); }); await Promise.all(['500', '600'].map((w) => document.fonts.load(`${w} semi-condensed 14px "Mona Sans"`, 'ğ1'))).catch(() => {}); rafKur(); ruz = new RuzgarPaneli(kirlet, () => { const s = cerceve(); return s.kayip ? [s.dur.e, s.dur.n] : null; });
-  const h = parseInt(location.hash.slice(1)); sec(h >= 0 && h < UC.length ? h : 8); gorunus(2); kenarlar();
+  const h = parseInt(location.hash.slice(1)); sec(h >= 0 && h < UC.length ? h : 51); /* 51: açılış uçuşu, Illinois IREC 2023, 8571 m */ gorunus(2); kenarlar();
   $('oyn').onclick = oynat; $('bas').onclick = () => git(S.u.tl - 2); $('hiz').onchange = (e) => { S.hiz = +e.target.value; }; S.hiz = 1; $('simdi').onclick = simdiKes;
   document.querySelectorAll('#kes button').forEach((b) => b.onclick = () => { S.kes = b.dataset.k; kesUygula(); tuslar(); }); document.querySelectorAll('#mod button').forEach((b) => b.onclick = () => gorunus(+b.dataset.m));
   $('tema').onclick = () => { tema(!koyuMu()); try { localStorage.setItem('tema', koyuMu() ? 'koyu' : 'acik'); } catch { /* yerel kayıt kapalı */ } };
